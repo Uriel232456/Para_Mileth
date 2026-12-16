@@ -4,11 +4,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
     :root {
+      color-scheme: dark;
       --x: 50%;
       --y: 50%;
       --radius: 0px;
       --paper: #f7efe2;
       --ink: #2b211e;
+    }
+
+    html {
+      color-scheme: dark;
+      background-color: #05070c;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
 
     * {
@@ -17,13 +25,8 @@
       padding: 0;
     }
 
-    html {
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-
     body {
-      background: #05070c;
+      background-color: #05070c;
       color: #ffffff;
       font-family: Georgia, 'Times New Roman', serif;
       min-height: 100vh;
@@ -48,7 +51,7 @@
       top: max(12px, env(safe-area-inset-top));
       right: max(12px, env(safe-area-inset-right));
       z-index: 10;
-      background: rgba(15, 29, 54, 0.85);
+      background-color: #0f1d36;
       border: 1px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
       padding: 7px 13px;
@@ -66,6 +69,7 @@
       padding: clamp(10px, 3vw, 20px);
       padding-top: 44px;
       text-align: center;
+      background-color: #05070c;
       transition: opacity 0.7s ease;
     }
 
@@ -105,7 +109,7 @@
       -webkit-tap-highlight-color: transparent;
       border-radius: 50%;
       overflow: hidden;
-      background: #05070c;
+      background-color: #05070c;
     }
 
     .base-image,
@@ -126,6 +130,7 @@
       clip-path: circle(var(--radius) at var(--x) var(--y));
       will-change: clip-path;
       transition: clip-path 0.22s ease-out, -webkit-clip-path 0.22s ease-out;
+      filter: brightness(0.85) contrast(1.1);
     }
 
     svg {
@@ -176,7 +181,7 @@
     }
 
     .btn-open {
-      background: transparent;
+      background-color: #1a0b12;
       border: 1px solid #ff4d6d;
       color: #ffe3e8;
       padding: clamp(9px, 2.5vw, 11px) clamp(20px, 6vw, 28px);
@@ -185,11 +190,11 @@
       font-size: clamp(0.92rem, 3.3vw, 1.02rem);
       cursor: pointer;
       box-shadow: 0 0 16px rgba(255, 77, 109, 0.28);
-      transition: background 0.3s ease, transform 0.2s ease;
+      transition: background-color 0.3s ease, transform 0.2s ease;
     }
 
     .btn-open:hover:not(:disabled) {
-      background: rgba(255, 77, 109, 0.2);
+      background-color: #2e111e;
       transform: scale(1.03);
     }
 
@@ -211,7 +216,7 @@
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      background: var(--paper);
+      background-color: var(--paper);
       color: var(--ink);
       padding: clamp(22px, 5.5vw, 40px) clamp(18px, 5vw, 34px);
       border-radius: 14px;
