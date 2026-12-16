@@ -2,7 +2,6 @@
 <html lang="es" data-theme="dark"> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Para Mileth</title>
   <style>
     :root {
       --x: 50%;
@@ -10,22 +9,6 @@
       --radius: 0px;
       --paper: #f7efe2;
       --ink: #2b211e;
-      --title-ink: #8c1d35;
-      --extra-ink: #5c4942;
-      --extra-border: #bfa588;
-      --bg-page: #05070c;
-      --img-filter: none;
-    }
-
-    [data-theme="dark"] {
-      color-scheme: dark;
-      --paper: #16131a;
-      --ink: #efe6de;
-      --title-ink: #ff8fa8;
-      --extra-ink: #c7b8ae;
-      --extra-border: rgba(255, 220, 195, 0.24);
-      --bg-page: #05070c;
-      --img-filter: brightness(0.78) contrast(1.15);
     }
 
     * {
@@ -34,10 +17,15 @@
       padding: 0;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
     body {
-      background: var(--bg-page);
+      background: #05070c;
       color: #ffffff;
-      font-family: 'Georgia', serif;
+      font-family: Georgia, 'Times New Roman', serif;
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
@@ -60,15 +48,14 @@
       top: max(12px, env(safe-area-inset-top));
       right: max(12px, env(safe-area-inset-right));
       z-index: 10;
-      background: rgba(15, 29, 54, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff;
+      background: rgba(15, 29, 54, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
       padding: 7px 13px;
       border-radius: 999px;
-      font-family: 'Georgia', serif;
+      font-family: Georgia, 'Times New Roman', serif;
       font-size: clamp(0.78rem, 2.5vw, 0.88rem);
       cursor: pointer;
-      backdrop-filter: blur(4px);
     }
 
     #intro-screen {
@@ -114,7 +101,11 @@
       margin: 0 auto;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #05070c;
     }
 
     .base-image,
@@ -131,10 +122,10 @@
 
     .final-image {
       z-index: 2;
+      -webkit-clip-path: circle(var(--radius) at var(--x) var(--y));
       clip-path: circle(var(--radius) at var(--x) var(--y));
       will-change: clip-path;
-      transition: clip-path 0.22s ease-out;
-      filter: var(--img-filter);
+      transition: clip-path 0.22s ease-out, -webkit-clip-path 0.22s ease-out;
     }
 
     svg {
@@ -146,7 +137,7 @@
 
     .outline-path {
       fill: none;
-      stroke-width: 2.2;
+      stroke-width: 2.3;
       stroke-linecap: round;
       stroke-linejoin: round;
       visibility: hidden;
@@ -222,7 +213,6 @@
       margin: 0 auto;
       background: var(--paper);
       color: var(--ink);
-      border: 1px solid rgba(255, 220, 195, 0.16);
       padding: clamp(22px, 5.5vw, 40px) clamp(18px, 5vw, 34px);
       border-radius: 14px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
@@ -243,23 +233,22 @@
 
     #letter-container h1 {
       font-size: clamp(1.3rem, 5vw, 1.6rem);
-      color: var(--title-ink);
+      color: #8c1d35;
       margin-bottom: 18px;
       font-weight: normal;
     }
 
     #letter-container p {
       margin-bottom: 16px;
-      color: var(--ink);
     }
 
     .extra-section {
       margin-top: 28px;
       padding-top: 20px;
-      border-top: 1px dashed var(--extra-border);
+      border-top: 1px dashed #bfa588;
       text-align: center;
       font-size: clamp(0.86rem, 3.2vw, 0.96rem);
-      color: var(--extra-ink);
+      color: #5c4942;
     }
 
     @media (max-width: 480px) {
