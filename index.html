@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Mileth</title>
+ <style>
+    :root {
+      --x: 50%;
+      --y: 50%;
+      --radius: 0px;
+      --paper: #141118;
+      --ink: #f4ece6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #05070c;
+      color: #ffffff;
+      font-family: 'Georgia', serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    #music-toggle {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 10;
+      background: rgba(15, 29, 54, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: 'Georgia', serif;
+      font-size: clamp(0.78rem, 2.5vw, 0.88rem);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    #intro-screen {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      padding: clamp(10px, 3vw, 20px);
+      padding-top: 44px;
+      text-align: center;
+      transition: opacity 0.7s ease;
+    }
+
+    #intro-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #intro-screen.hidden {
+      display: none;
+    }
+
+    .caption {
+      font-size: clamp(0.98rem, 3.6vw, 1.18rem);
+      font-style: italic;
+      color: #f3dce2;
+      min-height: 2.3em;
+      margin-bottom: 10px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      line-height: 1.35;
+    }
+
+    .caption.visible {
+      opacity: 1;
+    }
+
+    .container {
+      position: relative;
+      width: min(86vw, 420px);
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .base-image,
+    .final-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .base-image {
+      z-index: 1;
+    }
+
+    .final-image {
+      z-index: 2;
+      clip-path: circle(var(--radius) at var(--x) var(--y));
+      will-change: clip-path;
+      transition: clip-path 0.22s ease-out;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .outline-path {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      visibility: hidden;
+    }
+
+    .stroke-gold { stroke: #ffd84d; filter: drop-shadow(0 0 6px rgba(255, 216, 77, 0.55)); }
+    .stroke-green { stroke: #3ddc84; filter: drop-shadow(0 0 6px rgba(61, 220, 132, 0.45)); }
+    .stroke-rose { stroke: #ff4d6d; filter: drop-shadow(0 0 6px rgba(255, 77, 109, 0.55)); }
+    .stroke-blue { stroke: #5aa9ff; filter: drop-shadow(0 0 6px rgba(90, 169, 255, 0.5)); }
+    .stroke-snow { stroke: #d8ecff; filter: drop-shadow(0 0 5px rgba(216, 236, 255, 0.45)); }
+    .stroke-wood { stroke: #c48b5a; filter: drop-shadow(0 0 5px rgba(196, 139, 90, 0.45)); }
+
+    .hint {
+      margin-top: 12px;
+      font-size: clamp(0.82rem, 3vw, 0.94rem);
+      color: #b8c4d4;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      line-height: 1.35;
+    }
+
+    .hint.visible {
+      opacity: 1;
+    }
+
+    #open-wrap {
+      margin-top: 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #open-wrap.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-open {
+      background: transparent;
+      border: 1px solid #ff4d6d;
+      color: #ffe3e8;
+      padding: clamp(9px, 2.5vw, 11px) clamp(20px, 6vw, 28px);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: clamp(0.92rem, 3.3vw, 1.02rem);
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(255, 77, 109, 0.28);
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .btn-open:hover:not(:disabled) {
+      background: rgba(255, 77, 109, 0.2);
+      transform: scale(1.03);
+    }
+
+    .btn-open:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    body.letter-open {
+      justify-content: flex-start;
+      padding-top: 28px;
+      padding-bottom: 48px;
+    }
+
+    #letter-container {
+      display: none;
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid rgba(255, 216, 185, 0.16);
+      padding: clamp(22px, 5.5vw, 40px) clamp(18px, 5vw, 34px);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      line-height: 1.78;
+      font-size: clamp(0.98rem, 3.8vw, 1.08rem);
+      overflow-wrap: break-word;
+    }
+
+    #letter-container.show {
+      display: block;
+      animation: unfold 0.7s ease forwards;
+    }
+
+    @keyframes unfold {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #letter-container h1 {
+      font-size: clamp(1.3rem, 5vw, 1.6rem);
+      color: #ff9eb5;
+      margin-bottom: 18px;
+      font-weight: normal;
+    }
+
+    #letter-container p {
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+
+    .extra-section {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(255, 216, 185, 0.25);
+      text-align: center;
+      font-size: clamp(0.86rem, 3.2vw, 0.96rem);
+      color: #cbbcb2;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 8px;
+      }
+
+      #intro-screen {
+        padding-top: 48px;
+      }
+
+      #letter-container {
+        margin-top: 52px;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+  <audio id="bg-music" src="Sparkle  Your Name.m4a" loop preload="auto"></audio>
+
+  <button
+    id="music-toggle"
+    type="button"
+    onclick="toggleMusic()"
+  >
+    ♪ Música: Off
+  </button>
+
+  <div id="intro-screen">
+    <p id="caption" class="caption">Todo empezó cuando levanté la mirada...</p>
+
+    <div class="container" id="lantern-box">
+      <!-- CAPA 1: CONTORNOS ANIMADOS -->
+      <div class="base-image">
+        <svg viewBox="0 0 400 400">
+          <!-- Círculo exterior -->
+          <circle id="p-circle" class="outline-path stroke-blue" cx="200" cy="200" r="158" />
+
+          <!-- Luna creciente -->
+          <path id="p-moon" class="outline-path stroke-gold"
+            d="M 134 94 A 24 24 0 1 0 156 130 A 19 19 0 1 1 134 94 Z" />
+
+          <!-- Estrella de la punta -->
+          <path id="p-star" class="outline-path stroke-gold"
+            d="M 181 69 L 219 69 L 188 86 L 200 56 L 212 86 Z" />
+
+          <!-- Contorno completo del pino (ambos lados simétricos) -->
+          <path id="p-tree" class="outline-path stroke-green"
+            d="M 200 98 L 175 144 L 188 144 L 161 192 L 178 192 L 148 238 L 168 238 L 136 284 L 264 284 L 232 238 L 252 238 L 222 192 L 239 192 L 212 144 L 225 144 Z" />
+
+          <!-- Tronco del pino -->
+          <path id="p-trunk" class="outline-path stroke-wood"
+            d="M 192 284 L 192 316 L 208 316 L 208 284" />
+
+          <!-- Corazón -->
+          <path id="p-heart" class="outline-path stroke-rose"
+            d="M 252 222 C 252 222 288 196 288 170 C 288 155 275 148 262 155 C 256 159 252 167 252 167 C 252 167 248 159 241 155 C 228 148 215 155 215 170 C 215 196 252 222 252 222 Z" />
+
+          <!-- Montañas en pico con -->
+          <path id="p-peaks" class="outline-path stroke-blue"
+            d="M 52 252 L 94 176 L 126 232 L 154 198 L 186 252 M 228 252 L 266 192 L 296 236 L 322 210 L 350 252" />
+
+          <!-- Nieve en las puntas de las montañas -->
+          <path id="p-peak-snow" class="outline-path stroke-snow"
+            d="M 81 202 L 90 195 L 96 203 L 104 194 L 109 201 M 144 212 L 151 206 L 156 213 L 162 206 L 166 212 M 255 213 L 263 206 L 269 214 L 276 206 L 280 212 M 313 223 L 320 217 L 325 224 L 331 218 L 335 223" />
+
+          <!-- Línea ondulada de nieve -->
+          <path id="p-snow-line" class="outline-path stroke-snow"
+            d="M 48 252 Q 115 246 185 252 T 352 252" />
+
+          <!-- Regalo izquierdo (rojo) -->
+          <path id="p-gift-red" class="outline-path stroke-rose"
+            d="M 155 316 L 155 297 L 183 297 L 183 316 Z M 153 297 L 185 297 L 185 293 L 153 293 Z" />
+
+          <!-- Regalo derecho (azul) -->
+          <path id="p-gift-blue" class="outline-path stroke-blue"
+            d="M 217 316 L 217 301 L 241 301 L 241 316 Z M 215 301 L 243 301 L 243 297.5 L 215 297.5 Z" />
+
+          <!-- Listones y moños amarillos -->
+          <path id="p-ribbons" class="outline-path stroke-gold"
+            d="M 169 293 L 169 316 M 155 305 L 183 305 M 169 293 C 165 287 159 288 161 293 M 169 293 C 173 287 179 288 177 293 M 229 297.5 L 229 316 M 229 297.5 C 225.5 292.5 221 293.5 222.5 297.5 M 229 297.5 C 232.5 292.5 237 293.5 235.5 297.5" />
+        </svg>
+      </div>
+
+      <!-- CAPA 2: ESCENA COMPLETA REVELADA POR LA LINTERNA -->
+      <div class="final-image" id="final-layer">
+        <svg viewBox="0 0 400 400">
+          <defs>
+            <clipPath id="circle-clip">
+              <circle cx="200" cy="200" r="158" />
+            </clipPath>
+            <radialGradient id="sky-grad" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#223b63" />
+              <stop offset="60%" stop-color="#101d36" />
+              <stop offset="100%" stop-color="#070d1a" />
+            </radialGradient>
+            <linearGradient id="snow-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e8f3fc" />
+              <stop offset="100%" stop-color="#9cbcd9" />
+            </linearGradient>
+          </defs>
+
+          <g clip-path="url(#circle-clip)">
+            <!-- Cielo nocturno -->
+            <circle cx="200" cy="200" r="158" fill="url(#sky-grad)" />
+
+            <!-- Estrellitas -->
+            <circle cx="92" cy="138" r="1.6" fill="#fff" opacity="0.8" />
+            <circle cx="292" cy="112" r="2" fill="#ffe89e" opacity="0.85" />
+            <circle cx="318" cy="152" r="1.5" fill="#fff" opacity="0.7" />
+            <circle cx="118" cy="152" r="1.4" fill="#fff" opacity="0.65" />
+
+            <image
+              href="1000278591.jpg"
+              x="195"
+              y="90"
+              width="145"
+              height="70"
+              preserveAspectRatio="xMidYMid meet"
+              style="mix-blend-mode: screen; filter: invert(1) brightness(0.18); opacity: 0.9;"
+            />
+
+            <!-- Luna creciente -->
+            <path d="M 134 94 A 24 24 0 1 0 156 130 A 19 19 0 1 1 134 94 Z" fill="#fff0a8" />
+
+            <!-- Montañas en pico-->
+            <polygon points="52,252 94,176 126,232 142,252" fill="#2c527a" />
+            <polygon points="116,252 154,198 186,252" fill="#224163" />
+            <polygon points="228,252 266,192 302,252" fill="#2a4e75" />
+            <polygon points="288,252 322,210 350,252" fill="#1e3a59" />
+
+            <!-- Nieve en las puntas -->
+            <polygon points="94,176 81,202 90,195 96,203 104,194 109,201" fill="#eef7ff" />
+            <polygon points="154,198 144,212 151,206 156,213 162,206 166,212" fill="#eef7ff" />
+            <polygon points="266,192 255,213 263,206 269,214 276,206 280,212" fill="#eef7ff" />
+            <polygon points="322,210 313,223 320,217 325,224 331,218 335,223" fill="#eef7ff" />
+
+            <!-- Suelo nevado conectado -->
+            <path d="M 40 248 Q 115 240 185 248 T 360 248 L 360 365 L 40 365 Z" fill="url(#snow-grad)" />
+
+            <!-- Tronco -->
+            <rect x="192" y="282" width="16" height="34" rx="2.5" fill="#7a5236" />
+
+            <!-- Pino con ramas y escarcha dorada -->
+            <path d="M 200 98 Q 186 124 175 144 Q 200 149 225 144 Q 214 124 200 98 Z" fill="#2d6a4f" />
+            <path d="M 200 128 Q 180 162 161 192 Q 200 198 239 192 Q 220 162 200 128 Z" fill="#245942" />
+            <path d="M 200 168 Q 174 204 148 238 Q 200 245 252 238 Q 226 204 200 168 Z" fill="#1b4332" />
+            <path d="M 200 210 Q 168 248 136 284 Q 200 291 264 284 Q 232 248 200 210 Z" fill="#153628" />
+
+            <!-- Guirnalda/escarcha en espiral -->
+            <path d="M 152 270 Q 175 258 200 258 T 248 270 Q 236 238 200 232 T 160 222 Q 170 194 200 188 T 236 182 Q 226 154 200 148 T 172 138 Q 182 112 200 102"
+              fill="none" stroke="#ffe57f" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+
+            <!-- Regalos con listón amarillo -->
+            <g>
+              <ellipse cx="169" cy="316" rx="16" ry="3" fill="rgba(16, 29, 54, 0.25)" />
+              <ellipse cx="229" cy="316" rx="14" ry="2.8" fill="rgba(16, 29, 54, 0.25)" />
+
+              <!-- Regalo 1 (rojo) -->
+              <rect x="155" y="297" width="28" height="19" rx="2" fill="#d92b3a" />
+              <rect x="153" y="293" width="32" height="5" rx="1.5" fill="#ef3e4d" />
+              <rect x="167.2" y="293" width="3.6" height="23" fill="#ffd84d" />
+              <rect x="155" y="303.5" width="28" height="3" fill="#ffd84d" opacity="0.95" />
+              <path d="M 169 293 C 165 287 159 288 161 293 M 169 293 C 173 287 179 288 177 293"
+                fill="none" stroke="#ffd84d" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Regalo 2 (azul) -->
+              <rect x="217" y="301" width="24" height="15" rx="2" fill="#2b6cb0" />
+              <rect x="215" y="297.5" width="28" height="4.5" rx="1.5" fill="#3182ce" />
+              <rect x="227.4" y="297.5" width="3.2" height="18.5" fill="#ffd84d" />
+              <path d="M 229 297.5 C 225.5 292.5 221 293.5 222.5 297.5 M 229 297.5 C 232.5 292.5 237 293.5 235.5 297.5"
+                fill="none" stroke="#ffd84d" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <!-- Luces del pino -->
+            <circle cx="192" cy="136" r="3.8" fill="#ff5c77" />
+            <circle cx="212" cy="174" r="4.2" fill="#ffd166" />
+            <circle cx="182" cy="182" r="3.8" fill="#64dfdf" />
+            <circle cx="218" cy="222" r="4.5" fill="#ff5c77" />
+            <circle cx="176" cy="228" r="4" fill="#ffd166" />
+            <circle cx="198" cy="258" r="4.5" fill="#ff5c77" />
+            <circle cx="164" cy="268" r="4" fill="#64dfdf" />
+            <circle cx="230" cy="266" r="4" fill="#ffd166" />
+
+            <!-- Estrella -->
+            <polygon points="200,50 205,64 220,64 208,73 212,87 200,78 188,87 192,73 180,64 195,64"
+              fill="#ffd84d" />
+
+            <!-- Corazón -->
+            <path d="M 252 222 C 252 222 288 196 288 170 C 288 155 275 148 262 155 C 256 159 252 167 252 167 C 252 167 248 159 241 155 C 228 148 215 155 215 170 C 215 196 252 222 252 222 Z"
+              fill="#ff4d6d" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <p id="hint" class="hint">Mueve tu dedo o el cursor por el círculo para iluminarlo</p>
+
+    <div id="open-wrap">
+      <button id="open-btn" class="btn-open" onclick="exitAndOpenLetter()">Leer tu carta</button>
+    </div>
+  </div>
+
+  <!-- TU CARTA COMPLETA -->
+  <main id="letter-container">
+    <h1>Holaaa, Mi pequeña.</h1>
+
+    <p>
+      Sé que hace tiempo no te dirijo la palabra, pero si me diste la oportunidad de escribirte algo, no la quiero desaprovechar. Pensé mucho qué escribirte, y al final solo pude volver a ese momento en que te conocí, por que de no haber levantado la mirada ese día, no habría conocido a la persona que le dio un giro tan grande a mi vida. En tan poco tiempo lograste marcarme de una forma que jamás imaginé, y todavía hoy siento lo mismo por ti, aún te amo.
+    </p>
+
+    <p>
+      Ojalá pudieras ver por un segundo lo que se sintió cuando te vi por primera vez, cómo de la nada el mundo pareció acomodarse de una manera que no me esperaba. Me llegaste tan hondo y tan rápido que me desarmaste por completo, y hasta hoy, cuando pienso en ti, se me aprieta el pecho de cariño, de ternura y de nostalgia por lo bonito que sentí a tu lado, como si un pedacito de mí se hubiera quedado ahí contigo.
+    </p>
+
+    <p>
+      A veces me da risa y ternura recordar cómo algo tan sencillo como un cruce de miradas pudo moverme el piso entero, cuando yo ni siquiera iba buscando encontrar a alguien así. Fue como si el tiempo se detuviera un segundo, me mirara de frente y me recordara que todavía se puede sentir con esa intensidad que creía dormida o perdida para siempre.
+    </p>
+
+    <p>
+      El día que leas esto ya llevaré un mes completamente limpio, sin nada que me haga daño. Tú me diste el impulso que necesitaba para salir de ahí, y créeme que ha sido muy difícil, no es algo que se supere de un día para otro, pero vale totalmente la pena porque sé que no te gustaría verme así o incluso peor. Cambiar a veces cuesta y se pierden cosas en el camino, pero a la última persona que quiero dejar atrás por mis errores es a ti, porque me importas muchísimo.
+    </p>
+
+    <p>
+      No te voy a mentir diciendo que cada día ha sido fácil, porque ha habido momentos en los que me ha costado mucho mantenerme firme y no caer en lo de antes. Pero cada vez que sentía que flaqueaba, recordaba lo que significaste para mí, lo que valía la pena cuidar y por qué quería demostrarme que sí podía levantarme. Este mes limpio no es solo por mí, también es una forma de honrar el empujón que me diste cuando más lo necesitaba.
+    </p>
+
+    <p>
+      De verdad me duele haberte fallado en cosas que no merecías vivir, y me parte saber que a veces mis tropiezos te pesaron. No quiero tapar lo mal que estuve ni pedirte que lo olvides como si nada; solo quiero que sepas que estoy peleando en silencio todos los días para ser alguien en quien sí puedas confiar y sentirte orgullosa.
+    </p>
+
+    <p>
+      Reconocer mis errores duele, sobre todo cuando sabes que lastimaron a alguien que querías cuidar y proteger, pero esconderme o hacerme el desentendido nunca ha sido el camino. Quiero asumir lo que me toca con la frente en alto, sin excusas baratas, y demostrar con calma que no soy los mismos tropiezos de antes ni alguien que se rinde cuando toca madurar.
+    </p>
+
+    <p>
+      Siento que a veces pienso que ya no hay otra oportunidad contigo, pero sé que te conocí por algo y que nada de lo que pasó fue casualidad. Necesitaba no hacer las cosas solo, encontrar un motivo real para ponerme de pie, y contigo sentía que tenía lo que siempre quise. Antes de que termine el año quiero prometerme ser mucho mejor por mí mismo, para que algún día, si tú también lo decides, podamos seguir escribiendo nuestra historia. Una historia para toda la vida, con errores, sí, pero enfrentándolos juntos, a la par, y llenos de recuerdos bonitos.
+    </p>
+
+    <p>
+      Yo creo mucho en esa idea de que las cosas que realmente importan, o las personas que están unidas de alguna manera, se estiran, se enredan y a veces pasan por pruebas duras, pero no se rompen del todo si todavía hay algo verdadero. No quiero forzar nada ni presionarte, solo ser honesto con lo que siento y con lo que estoy construyendo para no repetir lo que nos lastimó.
+    </p>
+
+    <p>
+      Si algún día volvemos a cruzar miradas o a hablar con calma, ojalá puedas sentir que detrás de estas palabras no hay prisa ni ego, y también hay algo de orgullo por lo que me está costando levantarme y por seguir de pie solo alguien que te quiso de verdad y que sigue deseando lo mejor para ti, contigo o incluso desde lejos si así lo decides.
+    </p>
+
+    <p>
+      Hay días en los que me sorprende cuánto espacio seguiste ocupando sin hacer ruido, en una canción, en una fecha o en un pensamiento suelto cuando todo se queda en silencio. No es por aferrarme a lo que no se puede forzar, sino porque lo que sentí contigo fue tan genuino y tan hondo que no se borra de un día para otro.
+    </p>
+
+    <p>
+      Incluso en los días más ocupados o cuando intento distraerme con cualquier cosa, hay detalles mínimos que me regresan de golpe a esa cita que tuvimos y a ese mismo día en que te pedí que fueras mi novia. Me acuerdo de los nervios, de las ganas, de lo bonito que se sentía estar ahí contigo y de cómo ese instante se me quedó grabado con tanta fuerza que todavía me hace sonreír con un nudo en la garganta. Me quedo con lo bonito que vivimos sin forzar el pasado, guardándolo como un tesoro de verdad.
+    </p>
+
+    <p>
+      Sé que las palabras se las lleva el viento si no van acompañadas de hechos, y por eso no te pido un acto de fe ciego, sino que veas con el tiempo que estoy cambiando de verdad. Quiero que, si alguna vez vuelves a mirar hacia acá, veas a alguien más entero, más firme y más tranquilo, alguien que aprendió a sostenerse sin lastimar.
+    </p>
+
+    <p>
+      Pase lo que pase con nosotros, gracias por haber aparecido cuando menos me lo esperaba y por haberme mostrado un lado de mí que hacía falta despertar. Nunca voy a minimizar lo que fuiste para mí, lo que me hiciste sentir ni lo que significó cruzarte en mi camino.
+    </p>
+
+    <p>
+      Yo estaré esperando tu respuesta, tranquilo y con el corazón abierto. Solo te pido que no me dejes en el aire ni me ignores; incluso si no quieres, prefiero una señal clara antes que quedarme sin saber nada. Y de lo contrario, si decides que lo nuestro queda hasta aquí, te deseo de corazón una feliz Navidad y un próximo Año Nuevo lleno de felicidad, paz y cosas bonitas que te hagan sonreír.
+    </p>
+    
+    <p>
+      Con amor, Uriel ✮
+    </p>
+    <p>
+      13/12/2024
+    </p>
+
+    <p>
+      PD:En todo este tiempo eh estado escribiendo muchas más cartas para ti, y aunque no las voy a mandar, quiero que sepas que cada una de ellas tiene un pedacito de lo que siento por ti. Espero que algún día puedas leerlas y entender lo mucho que significas para mí.
+    </p>
+  </main>
+
+  <script>
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let isExiting = false;
+
+    const strokeIds = [
+      'p-circle', 'p-moon', 'p-star', 'p-tree', 'p-trunk',
+      'p-heart', 'p-peaks', 'p-peak-snow', 'p-snow-line',
+      'p-gift-red', 'p-gift-blue', 'p-ribbons'
+    ];
+
+    function prepareStrokes() {
+      strokeIds.forEach((id) => {
+        const el = document.getElementById(id);
+        const len = el.getTotalLength();
+        el.dataset.len = len;
+        el.style.strokeDasharray = len;
+        el.style.strokeDashoffset = len;
+        el.style.visibility = 'visible';
+      });
+    }
+
+    function drawPath(id, duration, delay = 0) {
+      return new Promise((resolve) => {
+        const el = document.getElementById(id);
+        const len = parseFloat(el.dataset.len || el.getTotalLength());
+        el.style.strokeDasharray = len;
+        el.style.strokeDashoffset = len;
+        el.style.visibility = 'visible';
+        el.getBoundingClientRect();
+
+        setTimeout(() => {
+          el.style.transition = `stroke-dashoffset ${duration}ms ease-in-out`;
+          el.style.strokeDashoffset = '0';
+          setTimeout(resolve, duration);
+        }, delay);
+      });
+    }
+
+    function undrawPath(id, duration, delay = 0) {
+      return new Promise((resolve) => {
+        const el = document.getElementById(id);
+        const len = parseFloat(el.dataset.len || el.getTotalLength());
+        setTimeout(() => {
+          el.style.transition = `stroke-dashoffset ${duration}ms ease-in-out`;
+          el.style.strokeDashoffset = len;
+          setTimeout(resolve, duration);
+        }, delay);
+      });
+    }
+
+    async function initScene() {
+      prepareStrokes();
+
+      const caption = document.getElementById('caption');
+      const hint = document.getElementById('hint');
+      const openWrap = document.getElementById('open-wrap');
+
+      caption.classList.add('visible');
+      await wait(2200);
+
+      await Promise.all([
+        drawPath('p-circle', 2600, 0),
+        drawPath('p-moon', 1800, 350),
+        drawPath('p-star', 2200, 200),
+        drawPath('p-tree', 2400, 300),
+        drawPath('p-trunk', 1100, 1400),
+        drawPath('p-heart', 2200, 450),
+        drawPath('p-peaks', 2200, 500),
+        drawPath('p-peak-snow', 1500, 950),
+        drawPath('p-snow-line', 1800, 1050),
+        drawPath('p-gift-red', 1400, 1450),
+        drawPath('p-gift-blue', 1400, 1550),
+        drawPath('p-ribbons', 1500, 1750)
+      ]);
+
+      await wait(800);
+
+      if (!isExiting) {
+        document.documentElement.style.setProperty('--radius', '74px');
+        caption.textContent = "A veces basta una luz para ver todo lo que hay detrás.";
+        hint.classList.add('visible');
+
+        setTimeout(() => {
+          if (!isExiting) openWrap.classList.add('visible');
+        }, 2000);
+      }
+    }
+
+    async function exitAndOpenLetter() {
+      if (isExiting) return;
+      isExiting = true;
+      startBackgroundMusic();
+      const btn = document.getElementById('open-btn');
+      const caption = document.getElementById('caption');
+      const hint = document.getElementById('hint');
+      const intro = document.getElementById('intro-screen');
+      const letter = document.getElementById('letter-container');
+
+      btn.disabled = true;
+      hint.classList.remove('visible');
+      caption.textContent = "Abriendo lo que guardé para ti...";
+
+      document.documentElement.style.setProperty('--radius', '0px');
+      await wait(350);
+
+      await Promise.all([
+        undrawPath('p-ribbons', 1000, 0),
+        undrawPath('p-gift-blue', 1000, 40),
+        undrawPath('p-gift-red', 1000, 60),
+        undrawPath('p-snow-line', 1200, 80),
+        undrawPath('p-peak-snow', 1100, 120),
+        undrawPath('p-peaks', 1400, 150),
+        undrawPath('p-heart', 1400, 180),
+        undrawPath('p-trunk', 900, 200),
+        undrawPath('p-tree', 1500, 260),
+        undrawPath('p-star', 1400, 300),
+        undrawPath('p-moon', 1200, 340),
+        undrawPath('p-circle', 1700, 380)
+      ]);
+
+      intro.classList.add('fade-out');
+      await wait(650);
+
+      intro.classList.add('hidden');
+      document.body.classList.add('letter-open');
+      letter.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const box = document.getElementById('lantern-box');
+
+    function moveLantern(clientX, clientY) {
+      if (isExiting) return;
+      const rect = box.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      document.documentElement.style.setProperty('--x', `${x}px`);
+      document.documentElement.style.setProperty('--y', `${y}px`);
+      document.documentElement.style.setProperty('--radius', '78px');
+    }
+
+    box.addEventListener('mousemove', (e) => moveLantern(e.clientX, e.clientY));
+    box.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) moveLantern(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) moveLantern(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 55; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.4 + 0.7,
+        vy: Math.random() * 1.05 + 0.3,
+        vx: (Math.random() - 0.5) * 0.28,
+        alpha: Math.random() * 0.5 + 0.15
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.fill();
+
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+    window.onload = initScene;
+
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
+    let musicStarted = false;
+
+    function updateMusicButton() {
+      if (!bgMusic || !musicBtn) return;
+      musicBtn.textContent = bgMusic.paused ? '♪ Música: Off' : '♪ Música: On';
+    }
+
+    async function startBackgroundMusic() {
+      if (!bgMusic || musicStarted) return;
+      try {
+        bgMusic.volume = 0.35;
+        await bgMusic.play();
+        musicStarted = true;
+        updateMusicButton();
+      } catch (_) {}
+    }
+
+    function toggleMusic() {
+      if (!bgMusic) return;
+      if (bgMusic.paused) {
+        bgMusic.volume = 0.35;
+        bgMusic.play().then(() => {
+          musicStarted = true;
+          updateMusicButton();
+        }).catch(() => {});
+      } else {
+        bgMusic.pause();
+        updateMusicButton();
+      }
+    }
+
+    document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
+  </script>
+</body>
+</html>
