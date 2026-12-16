@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
+<html lang="es" data-theme="dark"> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Para Mileth</title>
@@ -14,35 +13,19 @@
       --title-ink: #8c1d35;
       --extra-ink: #5c4942;
       --extra-border: #bfa588;
+      --bg-page: #05070c;
       --img-filter: none;
-      --particles-filter: none;
-      color-scheme: light dark;
     }
 
-    /* Modo claro: tal cual en tu laptop */
-    @media (prefers-color-scheme: light) {
-      :root {
-        --paper: #f7efe2;
-        --ink: #2b211e;
-        --title-ink: #8c1d35;
-        --extra-ink: #5c4942;
-        --extra-border: #bfa588;
-        --img-filter: none;
-        --particles-filter: none;
-      }
-    }
-
-    /* Modo oscuro: oscurece directo las capas de imagen y partículas para quitar el tono lavado */
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #16131a;
-        --ink: #efe6de;
-        --title-ink: #ff8fa8;
-        --extra-ink: #c7b8ae;
-        --extra-border: rgba(255, 220, 195, 0.24);
-        --img-filter: brightness(0.55) contrast(1.22);
-        --particles-filter: brightness(0.75) contrast(1.1);
-      }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #16131a;
+      --ink: #efe6de;
+      --title-ink: #ff8fa8;
+      --extra-ink: #c7b8ae;
+      --extra-border: rgba(255, 220, 195, 0.24);
+      --bg-page: #05070c;
+      --img-filter: brightness(0.78) contrast(1.15);
     }
 
     * {
@@ -52,7 +35,7 @@
     }
 
     body {
-      background: #05070c;
+      background: var(--bg-page);
       color: #ffffff;
       font-family: 'Georgia', serif;
       min-height: 100vh;
@@ -70,7 +53,6 @@
       inset: 0;
       pointer-events: none;
       z-index: 3;
-      filter: var(--particles-filter);
     }
 
     #music-toggle {
@@ -145,14 +127,13 @@
 
     .base-image {
       z-index: 1;
-      filter: var(--img-filter);
     }
 
     .final-image {
       z-index: 2;
       clip-path: circle(var(--radius) at var(--x) var(--y));
       will-change: clip-path;
-      transition: clip-path 0.22s ease-out, filter 0.2s ease;
+      transition: clip-path 0.22s ease-out;
       filter: var(--img-filter);
     }
 
@@ -241,6 +222,7 @@
       margin: 0 auto;
       background: var(--paper);
       color: var(--ink);
+      border: 1px solid rgba(255, 220, 195, 0.16);
       padding: clamp(22px, 5.5vw, 40px) clamp(18px, 5vw, 34px);
       border-radius: 14px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
@@ -786,6 +768,8 @@
     }
 
     document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
+
+    document.documentElement.setAttribute('data-theme', 'dark');
   </script>
 </body>
 </html>
